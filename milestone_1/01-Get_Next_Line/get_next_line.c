@@ -6,11 +6,36 @@
 /*   By: spaipur- <spaipur-@student.42heilbronn.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/27 11:00:44 by spaipur-          #+#    #+#             */
-/*   Updated: 2025/07/31 19:23:16 by spaipur-         ###   ########.fr       */
+/*   Updated: 2025/08/03 22:51:51 by spaipur-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
+
+void	ft_bzero(void *s, size_t n)
+{
+	size_t			i;
+	unsigned char	*str;
+
+	i = 0;
+	str = (unsigned char *)s;
+	while (i < n)
+	{
+		str[i] = 0;
+		i++;
+	}
+}
+
+void	*ft_calloc(size_t count, size_t size)
+{
+	char	*s;
+
+	s = malloc(count * size);
+	if (!s)
+		return (NULL);
+	ft_bzero(s, count * size);
+	return (s);
+}
 
 size_t ft_strlen(const char *s)
 {
@@ -25,71 +50,81 @@ size_t ft_strlen(const char *s)
 char *ft_strjoin(char *s1,const char *s2)
 {
 	char *str;
-	char *ptr;
+	int len;
+	int i;
+	int j;
 	
-	if(!s1 || !s2)
+	len = ft_strlen(s1) + ft_strlen(s2);
+	str = (char *)malloc(sizeof(char) * (len + 1));
+	if (!str || !s1 || !s2)
 		return (NULL);
-	str = (char *)malloc(sizeof(char) * (ft_strlen(s1) + ft_strlen(s2) + 1));
-	if (!str)
-		return (NULL);
-	ptr = str;
-	while(*s1)
-		*ptr = *s1;
-		ptr++;
-		s1++;
-	while(*s2)
-		*ptr = *s2;
-		ptr++;
-		s2++;
-	*ptr++ = '\0';
+	i = 0;
+	while(s1[i])
+	{
+		str[i] = s1[i];
+		i++;
+	}
+	j = 0;
+	while(s2[j])
+	{
+		str[i] = s2[j];
+		i++;
+		j++;
+	}
+	str[len] = '\0';
 	return (str);
 }
 
-char	*ft_strchr(const char *s, int c)
+char	*ft_strchr(const char *s, int findchar)
 {
-	unsigned char	ch;
+	char *str;
 
-	ch = (unsigned char)c;
-	while (*s)
+	str = (char *)s;
+	while (*str)
 	{
-		if ((unsigned char) *s == ch)
-			return ((char *)s);
-		s++;
+		if (*str == findchar)
+			return (str);
+		str++;
 	}
-	if (ch == '\0')
-		return ((char *)s);
+	if (findchar == '\0')
+		return (str);
 	return (NULL);
+}
+
+char *ft_join_n_free(char *buffer, char *new_buf)
+{
+	char *temp_buf;
+	
+	temp_buf = ft_strjoin(buffer, new_buf);
+	free(buffer);
+	return (temp_buf);
 }
 
 char *read_file(int fd, char *buffer)
 {
-	char *new_buffer;
-	int no_of_bytes;
-	char *temp;
+	char *temp_buf;
+	int bytes_read;
 	
-	no_of_bytes = 1;
-	new_buffer = (char *)malloc(sizeof(char) * BUFFER_SIZE + 1);
-	if (!new_buffer)
+	if (!buffer)
+		buffer = ft_calloc(1, 1);
+	temp_buf = (char *)malloc(sizeof(char) * BUFFER_SIZE + 1);
+	if (!temp_buf)
 		return (NULL);
-	while (no_of_bytes > 0)
+	bytes_read = 1;
+	while (bytes_read > 0)
 	{
-		no_of_bytes = read(fd, new_buffer, BUFFER_SIZE);
-		if (no_of_bytes == -1)
+		bytes_read = read(fd, temp_buf, BUFFER_SIZE);
+		if (bytes_read == -1)
 		{
-			free(new_buffer);
+			free(temp_buf);
 			return (NULL);
 		}
-		new_buffer[no_of_bytes] = '\0';
-		temp = ft_strjoin(buffer, new_buffer);
-		if (temp && buffer) 
-		{
-			free(buffer);
-			buffer = temp;
-		}
+		temp_buf[bytes_read] = '\0';
+		buffer = ft_join_n_free(buffer, temp_buf);
 		if (ft_strchr(buffer, '\n'))
 			break;
 	}
-	free(new_buffer);
+	free(temp_buf);
 	return (buffer);
 }
 char *ft_save_line(char *buffer)
@@ -100,11 +135,14 @@ char *ft_save_line(char *buffer)
 
 	i = 0;
 	j = 0;
-	if (!buffer[i])
-		return (NULL);
 	while (buffer[i] && buffer[i] != '\n') 
 		i++;
-	line = (char *)malloc(sizeof(char) * (sizeof(buffer) - i + 1));
+	if (!buffer[i])
+	{
+		free(buffer);
+		return (NULL);
+	}
+	line = (char *)malloc(sizeof(char) * (ft_strlen(buffer) - i + 1));
 	if (!line)
 		return (NULL);
 	i++;
@@ -123,11 +161,11 @@ char *ft_next_line(char *buffer)
 	int i;
 
 	i = 0;
-	if (!buffer[i])
+	if (!buffer)
 		return (NULL);
 	while (buffer[i] && buffer[i] != '\n')
 		i++;
-	line = (char *)malloc(sizeof(char) * i + 2);
+	line = (char *)malloc(sizeof(char) * (i + 2));
 	if (!line)
 		return (NULL);
 	i = 0;
@@ -136,9 +174,9 @@ char *ft_next_line(char *buffer)
 		line[i] = buffer[i];
 		i++;
 	}
-	if (buffer[i] == '\n')
+	if (buffer[i] && buffer[i] == '\n')
 	{
-		line[i] = buffer[i];
+		line[i] = '\n';
 		i++;
 	}
 	line[i] = '\0';
@@ -147,15 +185,14 @@ char *ft_next_line(char *buffer)
 
 char *get_next_line(int fd)
 {
-	char *buffer;
-	int	no_of_bytes;
-	char *next_line;
-	static int offset = 0;
+	static char	*buffer;
+	char		*next_line;
 
-	buffer = (char *)malloc(sizeof(char) * BUFFER_SIZE + 1);
+	if (fd < 0 || BUFFER_SIZE <= 0)
+		return (NULL);
+	buffer = read_file(fd, buffer);
 	if (!buffer)
 		return (NULL);
-	read_file(fd, offset, buffer);
 	next_line = ft_next_line(buffer);
 	buffer = ft_save_line(buffer);
 	return (next_line);
@@ -163,16 +200,25 @@ char *get_next_line(int fd)
 
 #include<fcntl.h>
 #include<stdio.h>
+#include<unistd.h>
+#include<stdlib.h>
+
 int main()
 {
 	int fd;
-	char *line;
-	char *str;
-	FILE *fptr;   
+	char *l;  
 
 	fd = open("sample.txt", O_RDONLY);
-	line = get_next_line(fd);
-	printf("%s\n",line);
+	if (fd < 0)
+	{
+		perror("Failed to open file");
+		return (1);
+	}
+	while ((l = get_next_line(fd)) != NULL)
+	{
+		printf("%s", l);
+		free(l);
+	}
 	close(fd);
 	return (0);
 }
