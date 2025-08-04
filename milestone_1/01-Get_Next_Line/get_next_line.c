@@ -6,7 +6,7 @@
 /*   By: spaipur- <spaipur-@student.42heilbronn.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/27 11:00:44 by spaipur-          #+#    #+#             */
-/*   Updated: 2025/08/04 21:08:43 by spaipur-         ###   ########.fr       */
+/*   Updated: 2025/08/04 22:08:13 by spaipur-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@ void	ft_bzero(void *s, size_t n)
 	str = (unsigned char *)s;
 	while (i < n)
 	{
-		str[i] = 0;
+		str[i] = '\0';
 		i++;
 	}
 }
@@ -42,6 +42,8 @@ size_t ft_strlen(const char *s)
 	size_t len;
 	
 	len = 0;
+	if (!s)
+		return len;
 	while(*s++)
 		len++;
 	return (len);
@@ -50,28 +52,33 @@ size_t ft_strlen(const char *s)
 char *ft_strjoin(char *s1,const char *s2)
 {
 	char *str;
-	int len;
 	int i;
 	int j;
+	int len;
 	
-	len = ft_strlen(s1) + ft_strlen(s2);
-	str = (char *)malloc(sizeof(char) * (len + 1));
-	if (!str || !s1 || !s2)
+	
+	len = (ft_strlen(s1) + ft_strlen(s2) + 1);
+	str = (char *)malloc(sizeof(char) * len);
+	if (!str)
 		return (NULL);
 	i = 0;
-	while(s1[i])
-	{
-		str[i] = s1[i];
-		i++;
+	if(s1) {
+		while(s1[i])
+		{
+			str[i] = s1[i];
+			i++;
+		}
 	}
 	j = 0;
-	while(s2[j])
-	{
-		str[i] = s2[j];
-		i++;
-		j++;
+	if(s2) {
+		while(s2[j])
+		{
+			str[i] = s2[j];
+			i++;
+			j++;
+		}
 	}
-	str[len] = '\0';
+	str[i] = '\0';
 	return (str);
 }
 
@@ -96,7 +103,8 @@ char *ft_join_n_free(char *buffer, char *new_buf)
 	char *temp_buf;
 	
 	temp_buf = ft_strjoin(buffer, new_buf);
-	free(buffer);
+	if(buffer)
+		free(buffer);
 	return (temp_buf);
 }
 
@@ -105,8 +113,6 @@ char *read_file(int fd, char *buffer)
 	char *temp_buf;
 	int bytes_read;
 	
-	if (!buffer)
-		buffer = ft_calloc(1, 1);
 	temp_buf = (char *)malloc(sizeof(char) * BUFFER_SIZE + 1);
 	if (!temp_buf)
 		return (NULL);
@@ -123,13 +129,18 @@ char *read_file(int fd, char *buffer)
 		buffer = ft_join_n_free(buffer, temp_buf);
 		if (ft_strchr(buffer, '\n'))
 			break;
-		if(bytes_read == 0) {
+		if (bytes_read == 0) {
+			if(ft_strlen(buffer) == 0) {
+				free(buffer);
+				return (NULL);	
+			}
 			break;
 		}
 	}
 	free(temp_buf);
 	return (buffer);
 }
+
 char *ft_save_line(char *buffer)
 {
 	char *line;
@@ -151,14 +162,14 @@ char *ft_save_line(char *buffer)
 	i++;
 	while(buffer[i])
 	{
-		line[j] = buffer[i];
+		line[j++] = buffer[i];
 		i++;
-		j++;
 	}
 	line[j] = '\0';
 	free(buffer);
 	return (line);
 }
+
 char *ft_next_line(char *buffer)
 {
 	char *line;
