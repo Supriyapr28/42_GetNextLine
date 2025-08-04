@@ -6,7 +6,7 @@
 /*   By: spaipur- <spaipur-@student.42heilbronn.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/27 11:00:44 by spaipur-          #+#    #+#             */
-/*   Updated: 2025/08/04 22:08:13 by spaipur-         ###   ########.fr       */
+/*   Updated: 2025/08/04 23:00:01 by spaipur-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,35 +51,7 @@ size_t ft_strlen(const char *s)
 
 char *ft_strjoin(char *s1,const char *s2)
 {
-	char *str;
-	int i;
-	int j;
-	int len;
-	
-	
-	len = (ft_strlen(s1) + ft_strlen(s2) + 1);
-	str = (char *)malloc(sizeof(char) * len);
-	if (!str)
-		return (NULL);
-	i = 0;
-	if(s1) {
-		while(s1[i])
-		{
-			str[i] = s1[i];
-			i++;
-		}
-	}
-	j = 0;
-	if(s2) {
-		while(s2[j])
-		{
-			str[i] = s2[j];
-			i++;
-			j++;
-		}
-	}
-	str[i] = '\0';
-	return (str);
+
 }
 
 char	*ft_strchr(const char *s, int findchar)
@@ -100,12 +72,29 @@ char	*ft_strchr(const char *s, int findchar)
 
 char *ft_join_n_free(char *buffer, char *new_buf)
 {
-	char *temp_buf;
+	char *str;
+	int i;
+	int j;
 	
-	temp_buf = ft_strjoin(buffer, new_buf);
-	if(buffer)
+	str = (char *)malloc(sizeof(char) * (ft_strlen(buffer) + ft_strlen(new_buf) + 1));
+	if (!str)
+		return (NULL);
+	i = 0;
+	if(buffer) {
+		while(buffer[i])
+		{
+			str[i] = buffer[i];
+			i++;
+		}
 		free(buffer);
-	return (temp_buf);
+	}
+	j = 0;
+	if(new_buf) {
+		while(new_buf[j])
+			str[i++] = new_buf[j++];
+	}
+	str[i] = '\0';
+	return (str);	
 }
 
 char *read_file(int fd, char *buffer)
@@ -116,12 +105,15 @@ char *read_file(int fd, char *buffer)
 	temp_buf = (char *)malloc(sizeof(char) * BUFFER_SIZE + 1);
 	if (!temp_buf)
 		return (NULL);
-	bytes_read = 1;
-	while (bytes_read > 0)
+	while (1)
 	{
 		bytes_read = read(fd, temp_buf, BUFFER_SIZE);
-		if (bytes_read == -1)
+		if(bytes_read == 0) //&& ft_strlen(buffer) > 0)
+			break;
+		else if (bytes_read < 0)
 		{
+			if(buffer)
+				free(buffer);
 			free(temp_buf);
 			return (NULL);
 		}
@@ -129,13 +121,6 @@ char *read_file(int fd, char *buffer)
 		buffer = ft_join_n_free(buffer, temp_buf);
 		if (ft_strchr(buffer, '\n'))
 			break;
-		if (bytes_read == 0) {
-			if(ft_strlen(buffer) == 0) {
-				free(buffer);
-				return (NULL);	
-			}
-			break;
-		}
 	}
 	free(temp_buf);
 	return (buffer);
