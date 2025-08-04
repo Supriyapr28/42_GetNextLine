@@ -6,14 +6,16 @@
 /*   By: spaipur- <spaipur-@student.42heilbronn.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/27 11:16:41 by spaipur-          #+#    #+#             */
-/*   Updated: 2025/07/30 19:12:38 by spaipur-         ###   ########.fr       */
+/*   Updated: 2025/08/04 20:06:42 by spaipur-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef GET_NEXT_LINE_H
 #define GET_NEXT_LINE_H
 
-#define BUFFER_SIZE 30
+#ifndef BUFFERSIZE
+# define BUFFER_SIZE 10
+#endif
 
 #include <unistd.h>
 #include <stdlib.h>

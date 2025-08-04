@@ -6,7 +6,7 @@
 /*   By: spaipur- <spaipur-@student.42heilbronn.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/27 11:00:44 by spaipur-          #+#    #+#             */
-/*   Updated: 2025/08/03 22:51:51 by spaipur-         ###   ########.fr       */
+/*   Updated: 2025/08/04 21:08:43 by spaipur-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -123,6 +123,9 @@ char *read_file(int fd, char *buffer)
 		buffer = ft_join_n_free(buffer, temp_buf);
 		if (ft_strchr(buffer, '\n'))
 			break;
+		if(bytes_read == 0) {
+			break;
+		}
 	}
 	free(temp_buf);
 	return (buffer);
@@ -152,6 +155,7 @@ char *ft_save_line(char *buffer)
 		i++;
 		j++;
 	}
+	line[j] = '\0';
 	free(buffer);
 	return (line);
 }
@@ -214,9 +218,10 @@ int main()
 		perror("Failed to open file");
 		return (1);
 	}
-	while ((l = get_next_line(fd)) != NULL)
+	while ((l = get_next_line(fd)))
 	{
 		printf("%s", l);
+		fflush(stdout);
 		free(l);
 	}
 	close(fd);
