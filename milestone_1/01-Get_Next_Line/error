@@ -1,0 +1,72 @@
+Error in test 2: get_next_line(5: "only_nl.txt"): expected: <NULL>, got: ""
+Error in test 6: get_next_line(5: "multiple_nl.txt"): expected: <NULL>, got: ""
+Error in test 6: get_next_line(5: "lines_around_10.txt"): expected: <NULL>, got: ""
+Error in test 8: get_next_line(5: "read_error.txt"): expected: <NULL>, got: ""
+Probable reason: You should clear the static buffer when a call to read returns -1
+Error in test 6: get_next_line(0: "stdin"): expected: <NULL>, got: ""
+Error in test 2: get_next_line(5: "only_nl.txt"): expected: <NULL>, got: ""
+Error in test 6: get_next_line(5: "multiple_nl.txt"): expected: <NULL>, got: ""
+Error in test 6: get_next_line(5: "lines_around_10.txt"): expected: <NULL>, got: ""
+Error in test 8: get_next_line(5: "read_error.txt"): expected: <NULL>, got: ""
+Probable reason: You should clear the static buffer when a call to read returns -1
+Error in test 5: get_next_line(5: "limits.txt"): expected: <NULL>, got: ""
+asking for line: 2 of file:
+1: abcdefghi\n
+2: 
+
+Error in test 11: get_next_line(5: "limits.txt"): expected: <NULL>, got: ""
+asking for line: 2 of file:
+1: abcdefghij\n
+2: 
+
+Error in test 17: get_next_line(5: "limits.txt"): expected: <NULL>, got: ""
+asking for line: 2 of file:
+1: abcdefghijk\n
+2: 
+
+Error in test 23: get_next_line(5: "limits.txt"): expected: <NULL>, got: ""
+asking for line: 2 of file:
+1: abcdefghijklmnopqrs\n
+2: 
+
+Error in test 29: get_next_line(5: "limits.txt"): expected: <NULL>, got: ""
+asking for line: 2 of file:
+1: abcdefghijklmnopqrst\n
+2: 
+
+Error in test 35: get_next_line(5: "limits.txt"): expected: <NULL>, got: ""
+asking for line: 2 of file:
+1: abcdefghijklmnopqrstu\n
+2: 
+
+Error in test 39: get_next_line(5: "limits.txt"): expected: <NULL>, got: ""
+asking for line: 3 of file:
+1: abcdefghi\n
+2: klmnopqrs\n
+3: 
+
+Error in test 47: get_next_line(5: "limits.txt"): expected: <NULL>, got: ""
+asking for line: 3 of file:
+1: abcdefghi\n
+2: klmnopqrst\n
+3: 
+
+Error in test 51: get_next_line(5: "limits.txt"): expected: <NULL>, got: ""
+asking for line: 3 of file:
+1: abcdefghij\n
+2: lmnopqrs\n
+3: 
+
+Error in test 59: get_next_line(5: "limits.txt"): expected: <NULL>, got: ""
+asking for line: 3 of file:
+1: abcdefghij\n
+2: lmnopqrst\n
+3: 
+
+Error in test 6: get_next_line(0: "stdin"): expected: <NULL>, got: ""
+Error in test 2: get_next_line(5: "only_nl.txt"): expected: <NULL>, got: ""
+Error in test 6: get_next_line(5: "multiple_nl.txt"): expected: <NULL>, got: ""
+Error in test 6: get_next_line(5: "lines_around_10.txt"): expected: <NULL>, got: ""
+Error in test 8: get_next_line(5: "read_error.txt"): expected: <NULL>, got: ""
+Probable reason: You should clear the static buffer when a call to read returns -1
+Error in test 6: get_next_line(0: "stdin"): expected: <NULL>, got: ""

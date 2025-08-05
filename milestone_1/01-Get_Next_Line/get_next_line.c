@@ -6,57 +6,51 @@
 /*   By: spaipur- <spaipur-@student.42heilbronn.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/27 11:00:44 by spaipur-          #+#    #+#             */
-/*   Updated: 2025/08/04 23:00:01 by spaipur-         ###   ########.fr       */
+/*   Updated: 2025/08/05 16:12:44 by spaipur-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
+#include "get_next_line.h"
 
-void	ft_bzero(void *s, size_t n)
+size_t	ft_strlen(const char *s)
 {
-	size_t			i;
-	unsigned char	*str;
+	size_t	len;
 
-	i = 0;
-	str = (unsigned char *)s;
-	while (i < n)
-	{
-		str[i] = '\0';
-		i++;
-	}
-}
-
-void	*ft_calloc(size_t count, size_t size)
-{
-	char	*s;
-
-	s = malloc(count * size);
-	if (!s)
-		return (NULL);
-	ft_bzero(s, count * size);
-	return (s);
-}
-
-size_t ft_strlen(const char *s)
-{
-	size_t len;
-	
 	len = 0;
 	if (!s)
-		return len;
-	while(*s++)
+		return (len);
+	while (*s++)
 		len++;
 	return (len);
 }
 
-char *ft_strjoin(char *s1,const char *s2)
+char	*ft_strjoin(char *s1, const char *s2)
 {
+	char	*str;
+	char	*ptr;
 
+	str = (char *)malloc(sizeof(char) * (ft_strlen(s1) + ft_strlen(s2) + 1));
+	if (!str)
+		return (NULL);
+	ptr = str;
+	if (s1)
+	{
+		while (*s1)
+			*ptr++ = *s1++;
+	}
+	if (s2)
+	{
+		while (*s2)
+			*ptr++ = *s2++;
+	}
+	*ptr++ = '\0';
+	return (str);
 }
 
 char	*ft_strchr(const char *s, int findchar)
 {
-	char *str;
+	char	*str;
 
 	str = (char *)s;
 	while (*str)
@@ -69,50 +63,32 @@ char	*ft_strchr(const char *s, int findchar)
 		return (str);
 	return (NULL);
 }
-
-char *ft_join_n_free(char *buffer, char *new_buf)
+char	*ft_join_n_free(char *buffer, char *new_buf)
 {
-	char *str;
-	int i;
-	int j;
-	
-	str = (char *)malloc(sizeof(char) * (ft_strlen(buffer) + ft_strlen(new_buf) + 1));
-	if (!str)
-		return (NULL);
-	i = 0;
-	if(buffer) {
-		while(buffer[i])
-		{
-			str[i] = buffer[i];
-			i++;
-		}
+	char	*str;
+
+	str = ft_strjoin(buffer, new_buf);
+	if (buffer)
 		free(buffer);
-	}
-	j = 0;
-	if(new_buf) {
-		while(new_buf[j])
-			str[i++] = new_buf[j++];
-	}
-	str[i] = '\0';
-	return (str);	
+	return (str);
 }
 
-char *read_file(int fd, char *buffer)
+char	*read_file(int fd, char *buffer)
 {
-	char *temp_buf;
-	int bytes_read;
-	
+	char	*temp_buf;
+	int		bytes_read;
+
 	temp_buf = (char *)malloc(sizeof(char) * BUFFER_SIZE + 1);
 	if (!temp_buf)
 		return (NULL);
 	while (1)
 	{
 		bytes_read = read(fd, temp_buf, BUFFER_SIZE);
-		if(bytes_read == 0) //&& ft_strlen(buffer) > 0)
-			break;
+		if (bytes_read == 0)
+			break ;
 		else if (bytes_read < 0)
 		{
-			if(buffer)
+			if (buffer)
 				free(buffer);
 			free(temp_buf);
 			return (NULL);
@@ -120,21 +96,21 @@ char *read_file(int fd, char *buffer)
 		temp_buf[bytes_read] = '\0';
 		buffer = ft_join_n_free(buffer, temp_buf);
 		if (ft_strchr(buffer, '\n'))
-			break;
+			break ;
 	}
 	free(temp_buf);
 	return (buffer);
 }
 
-char *ft_save_line(char *buffer)
+char	*ft_save_line(char *buffer)
 {
-	char *line;
-	int i;
-	int j;
+	char	*line;
+	int		i;
+	int		j;
 
 	i = 0;
 	j = 0;
-	while (buffer[i] && buffer[i] != '\n') 
+	while (buffer[i] && buffer[i] != '\n')
 		i++;
 	if (!buffer[i])
 	{
@@ -145,7 +121,7 @@ char *ft_save_line(char *buffer)
 	if (!line)
 		return (NULL);
 	i++;
-	while(buffer[i])
+	while (buffer[i])
 	{
 		line[j++] = buffer[i];
 		i++;
@@ -155,10 +131,10 @@ char *ft_save_line(char *buffer)
 	return (line);
 }
 
-char *ft_next_line(char *buffer)
+char	*ft_next_line(char *buffer)
 {
-	char *line;
-	int i;
+	char	*line;
+	int		i;
 
 	i = 0;
 	if (!buffer)
@@ -183,7 +159,7 @@ char *ft_next_line(char *buffer)
 	return (line);
 }
 
-char *get_next_line(int fd)
+char	*get_next_line(int fd)
 {
 	static char	*buffer;
 	char		*next_line;
@@ -198,10 +174,9 @@ char *get_next_line(int fd)
 	return (next_line);
 }
 
-#include<fcntl.h>
-#include<stdio.h>
-#include<unistd.h>
-#include<stdlib.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include "get_next_line.h"
 
 int main()
 {
