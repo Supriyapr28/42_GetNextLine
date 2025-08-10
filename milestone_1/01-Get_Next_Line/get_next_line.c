@@ -11,190 +11,143 @@
 /* ************************************************************************** */
 
 #include "get_next_line.h"
-#include "get_next_line.h"
 
-size_t	ft_strlen(const char *s)
+char	*get_line_n_update_lastread(char *src, int len,
+	int nl_index, char **left_over)
 {
-	size_t	len;
+	char	*line;
+	int		left_over_len;
 
-	len = 0;
-	if (!s)
-		return (len);
-	while (*s++)
-		len++;
-	return (len);
-}
-
-char	*ft_strjoin(char *s1, const char *s2)
-{
-	char	*str;
-	char	*ptr;
-
-	str = (char *)malloc(sizeof(char) * (ft_strlen(s1) + ft_strlen(s2) + 1));
-	if (!str)
-		return (NULL);
-	ptr = str;
-	if (s1)
+	line = (char *)malloc(sizeof(char) * (nl_index + 2));
+	if (!line)
+		return (free_n_ret_null(left_over, NULL));
+	if (nl_index >= 1)
+		ft_memcpy(line, src, nl_index);
+	line[nl_index] = '\n';
+	line[nl_index + 1] = '\0';
+	left_over_len = len - nl_index - 1;
+	if (left_over_len > 0)
 	{
-		while (*s1)
-			*ptr++ = *s1++;
+		*left_over = malloc(sizeof(char) * (left_over_len + 1));
+		if (!*left_over)
+			return (free_n_ret_null(&line, NULL));
+		ft_memcpy(*left_over, &src[nl_index + 1], left_over_len);
+		(*left_over)[left_over_len] = '\0';
+		return (line);
 	}
-	if (s2)
+	*left_over = NULL;
+	return (line);
+}
+
+static char	*handle_eof(char **left_over, int left_over_length)
+{
+	char	*next_line;
+	int		index;
+	char	*tmp;
+
+	index = 0;
+	while ((*left_over)[index])
 	{
-		while (*s2)
-			*ptr++ = *s2++;
+		if ((*left_over)[index] == '\n')
+		{
+			next_line = get_line_n_update_lastread(*left_over,
+					ft_strlen(*left_over), index, &tmp);
+			*left_over = free_n_ret_null(left_over, NULL);
+			*left_over = tmp;
+			return (next_line);
+		}
+		index++;
 	}
-	*ptr++ = '\0';
-	return (str);
+	next_line = (char *)malloc(sizeof(char) * (left_over_length + 1));
+	if (!next_line)
+		return (free_n_ret_null(left_over, NULL));
+	if (left_over_length > 0)
+		ft_memcpy(next_line, *left_over, left_over_length);
+	next_line[left_over_length] = '\0';
+	*left_over = free_n_ret_null(left_over, NULL);
+	return (next_line);
 }
 
-char	*ft_strchr(const char *s, int findchar)
+static int	handle_new_data(char **left_over, char *curr_buffer,
+	char **result, int read_len)
 {
-	char	*str;
+	char	*full_str;
+	int		index;
+	int		full_len;
 
-	str = (char *)s;
-	while (*str)
+	curr_buffer[read_len] = '\0';
+	index = -1;
+	full_str = ft_str_join(*left_over, curr_buffer, &index, &full_len);
+	if (!full_str)
 	{
-		if (*str == findchar)
-			return (str);
-		str++;
+		*result = free_n_ret_null(left_over, &curr_buffer);
+		return (0);
 	}
-	if (findchar == '\0')
-		return (str);
-	return (NULL);
+	*left_over = free_n_ret_null(left_over, NULL);
+	if (index != -1)
+	{
+		free(curr_buffer);
+		*result = get_line_n_update_lastread(full_str,
+				full_len, index, left_over);
+		free(full_str);
+		return (0);
+	}
+	*left_over = full_str;
+	return (1);
 }
-char	*ft_join_n_free(char *buffer, char *new_buf)
+
+static char	*process_data_from_file(int fd, char **last_read)
 {
-	char	*str;
+	char	*curr_buffer;
+	int		read_len;
+	char	*result;
 
-	str = ft_strjoin(buffer, new_buf);
-	if (buffer)
-		free(buffer);
-	return (str);
-}
-
-char	*read_file(int fd, char *buffer)
-{
-	char	*temp_buf;
-	int		bytes_read;
-
-	temp_buf = (char *)malloc(sizeof(char) * BUFFER_SIZE + 1);
-	if (!temp_buf)
-		return (NULL);
+	curr_buffer = (char *)malloc(sizeof(char) * (BUFFER_SIZE + 1));
+	if (!curr_buffer)
+		return (free_n_ret_null(last_read, NULL));
 	while (1)
 	{
-		bytes_read = read(fd, temp_buf, BUFFER_SIZE);
-		if (bytes_read == 0)
-			break ;
-		else if (bytes_read < 0)
+		read_len = read(fd, curr_buffer, BUFFER_SIZE);
+		if (read_len < 0)
+			return (free_n_ret_null(last_read, &curr_buffer));
+		else if (read_len == 0)
 		{
-			if (buffer)
-				free(buffer);
-			free(temp_buf);
+			free(curr_buffer);
+			if (*last_read)
+				return (handle_eof(last_read, ft_strlen(*last_read)));
 			return (NULL);
 		}
-		temp_buf[bytes_read] = '\0';
-		buffer = ft_join_n_free(buffer, temp_buf);
-		if (ft_strchr(buffer, '\n'))
-			break ;
+		else
+			if (handle_new_data(last_read, curr_buffer, &result, read_len) == 0)
+				return (result);
 	}
-	free(temp_buf);
-	return (buffer);
-}
-
-char	*ft_save_line(char *buffer)
-{
-	char	*line;
-	int		i;
-	int		j;
-
-	i = 0;
-	j = 0;
-	while (buffer[i] && buffer[i] != '\n')
-		i++;
-	if (!buffer[i])
-	{
-		free(buffer);
-		return (NULL);
-	}
-	line = (char *)malloc(sizeof(char) * (ft_strlen(buffer) - i + 1));
-	if (!line)
-		return (NULL);
-	i++;
-	while (buffer[i])
-	{
-		line[j++] = buffer[i];
-		i++;
-	}
-	line[j] = '\0';
-	free(buffer);
-	return (line);
-}
-
-char	*ft_next_line(char *buffer)
-{
-	char	*line;
-	int		i;
-
-	i = 0;
-	if (!buffer)
-		return (NULL);
-	while (buffer[i] && buffer[i] != '\n')
-		i++;
-	line = (char *)malloc(sizeof(char) * (i + 2));
-	if (!line)
-		return (NULL);
-	i = 0;
-	while (buffer[i] && buffer[i] != '\n')
-	{
-		line[i] = buffer[i];
-		i++;
-	}
-	if (buffer[i] && buffer[i] == '\n')
-	{
-		line[i] = '\n';
-		i++;
-	}
-	line[i] = '\0';
-	return (line);
 }
 
 char	*get_next_line(int fd)
 {
-	static char	*buffer;
+	static char	*last_read;
+	int			nl_idx;
+	char		*tmp;
 	char		*next_line;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	buffer = read_file(fd, buffer);
-	if (!buffer)
-		return (NULL);
-	next_line = ft_next_line(buffer);
-	buffer = ft_save_line(buffer);
-	return (next_line);
-}
-
-#include <fcntl.h>
-#include <stdio.h>
-#include "get_next_line.h"
-
-int main()
-{
-	int fd;
-	char *l;  
-
-	fd = open("sample.txt", O_RDONLY);
-	if (fd < 0)
+	tmp = NULL;
+	nl_idx = 0;
+	if (last_read)
 	{
-		perror("Failed to open file");
-		return (1);
+		while (last_read[nl_idx])
+		{
+			if (last_read[nl_idx] == '\n')
+			{
+				next_line = get_line_n_update_lastread(last_read,
+						ft_strlen(last_read), nl_idx, &tmp);
+				last_read = free_n_ret_null(&last_read, NULL);
+				last_read = tmp;
+				return (next_line);
+			}
+			nl_idx++;
+		}
 	}
-	while ((l = get_next_line(fd)))
-	{
-		printf("%s", l);
-		fflush(stdout);
-		free(l);
-	}
-	close(fd);
-	return (0);
+	return (process_data_from_file(fd, &last_read));
 }
