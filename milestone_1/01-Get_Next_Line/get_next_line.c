@@ -39,7 +39,7 @@ char	*get_line_n_update_lastread(char *src, int len,
 	return (line);
 }
 
-static char	*handle_eof(char **left_over, int left_over_length)
+static char	*handle_eof(char **left_over)
 {
 	char	*next_line;
 	int		index;
@@ -58,13 +58,8 @@ static char	*handle_eof(char **left_over, int left_over_length)
 		}
 		index++;
 	}
-	next_line = (char *)malloc(sizeof(char) * (left_over_length + 1));
-	if (!next_line)
-		return (free_n_ret_null(left_over, NULL));
-	if (left_over_length > 0)
-		ft_memcpy(next_line, *left_over, left_over_length);
-	next_line[left_over_length] = '\0';
-	*left_over = free_n_ret_null(left_over, NULL);
+	next_line = *left_over;
+	*left_over = (NULL);
 	return (next_line);
 }
 
@@ -114,7 +109,7 @@ static char	*process_data_from_file(int fd, char **last_read)
 		{
 			free(curr_buffer);
 			if (*last_read)
-				return (handle_eof(last_read, ft_strlen(*last_read)));
+				return (handle_eof(last_read));
 			return (NULL);
 		}
 		else

@@ -1,5 +1,0 @@
-Hello
-HelloWorld
-1: abcdefghi\n
-2: klmnopqrs\n
-3: 
