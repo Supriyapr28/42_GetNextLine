@@ -13,25 +13,25 @@
 #include "get_next_line.h"
 
 char	*extract_line(char *src, int len,
-	int nl_index, char **left_over)
+	int nl_idx, char **left_over)
 {
 	char	*line;
 	int		left_over_len;
 
-	line = (char *)malloc(sizeof(char) * (nl_index + 2));
+	line = (char *)malloc(sizeof(char) * (nl_idx + 2));
 	if (!line)
 		return (free_n_ret_null(left_over, NULL));
-	if (nl_index >= 1)
-		ft_memcpy(line, src, nl_index);
-	line[nl_index] = '\n';
-	line[nl_index + 1] = '\0';
-	left_over_len = len - nl_index - 1;
+	if (nl_idx >= 1)
+		ft_memcpy(line, src, nl_idx);
+	line[nl_idx] = '\n';
+	line[nl_idx + 1] = '\0';
+	left_over_len = len - nl_idx - 1;
 	if (left_over_len > 0)
 	{
 		*left_over = malloc(sizeof(char) * (left_over_len + 1));
 		if (!*left_over)
 			return (free_n_ret_null(&line, NULL));
-		ft_memcpy(*left_over, &src[nl_index + 1], left_over_len);
+		ft_memcpy(*left_over, &src[nl_idx + 1], left_over_len);
 		(*left_over)[left_over_len] = '\0';
 		return (line);
 	}
@@ -41,48 +41,48 @@ char	*extract_line(char *src, int len,
 
 static char	*handle_eof(char **left_over, int len)
 {
-	char	*next_line;
-	int		index;
+	char	*line;
+	int		nl_idx;
 	char	*tmp;
 
-	index = 0;
-	while ((*left_over)[index])
+	nl_idx = 0;
+	while ((*left_over)[nl_idx])
 	{
-		if ((*left_over)[index] == '\n')
+		if ((*left_over)[nl_idx] == '\n')
 		{
-			next_line = extract_line(*left_over, len, index, &tmp);
+			line = extract_line(*left_over, len, nl_idx, &tmp);
 			*left_over = free_n_ret_null(left_over, NULL);
 			*left_over = tmp;
-			return (next_line);
+			return (line);
 		}
-		index++;
+		nl_idx++;
 	}
-	next_line = *left_over;
+	line = *left_over;
 	*left_over = (NULL);
-	return (next_line);
+	return (line);
 }
 
 static int	handle_new_data(char **left_over, char *curr_buffer,
-	char **result, int read_len)
+	char **line, int read_len)
 {
 	char	*full_str;
-	int		index;
+	int		nl_idx;
 	int		full_len;
 
 	curr_buffer[read_len] = '\0';
-	index = -1;
-	full_str = ft_str_join(*left_over, curr_buffer, &index, &full_len);
+	nl_idx = -1;
+	full_str = ft_str_join(*left_over, curr_buffer, &nl_idx, &full_len);
 	if (!full_str)
 	{
-		*result = free_n_ret_null(left_over, &curr_buffer);
+		*line = free_n_ret_null(left_over, &curr_buffer);
 		return (0);
 	}
 	*left_over = free_n_ret_null(left_over, NULL);
-	if (index != -1)
+	if (nl_idx != -1)
 	{
 		free(curr_buffer);
-		*result = extract_line(full_str,
-				full_len, index, left_over);
+		*line = extract_line(full_str,
+				full_len, nl_idx, left_over);
 		free(full_str);
 		return (0);
 	}
@@ -94,7 +94,7 @@ static char	*process_data_from_file(int fd, char **last_read)
 {
 	char	*curr_buffer;
 	int		read_len;
-	char	*result;
+	char	*line;
 
 	curr_buffer = (char *)malloc(sizeof(char) * (BUFFER_SIZE + 1));
 	if (!curr_buffer)
@@ -112,8 +112,8 @@ static char	*process_data_from_file(int fd, char **last_read)
 			return (NULL);
 		}
 		else
-			if (handle_new_data(last_read, curr_buffer, &result, read_len) == 0)
-				return (result);
+			if (handle_new_data(last_read, curr_buffer, &line, read_len) == 0)
+				return (line);
 	}
 }
 
