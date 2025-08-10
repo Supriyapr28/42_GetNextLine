@@ -82,3 +82,19 @@ char	*free_n_ret_null(char **p1, char **p2, char **p3)
 	}
 	return (NULL);
 }
+
+void	get_len_n_nl_idx(char *last_buf, int *len, int *nl_idx)
+{
+	int	index;
+
+	index = 0;
+	*len = 0;
+	*nl_idx = -1;
+	while (last_buf && last_buf[index])
+	{
+		if (last_buf[index] == '\n' && *nl_idx == -1)
+			*nl_idx = index;
+		index++;
+	}
+	*len = index;
+}

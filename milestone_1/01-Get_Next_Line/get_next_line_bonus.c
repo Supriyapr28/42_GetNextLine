@@ -115,27 +115,22 @@ char	*get_next_line(int fd)
 {
 	static char	*last_buf[1024];
 	int			nl_idx;
-	char		*tmp;
 	int			len;
-	int			left_over_len;
+	char		*temp;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	tmp = last_buf[fd];
-	nl_idx = 0;
-	len = 0;
-	if (tmp)
-		while (*tmp++)
-			len++;
-	while (last_buf[fd] && last_buf[fd][nl_idx])
+	get_len_n_nl_idx(last_buf[fd], &len, &nl_idx);
+	if (nl_idx != -1)
 	{
-		if (last_buf[fd][nl_idx] == '\n')
+		if (nl_idx + 1 == len)
 		{
-			left_over_len = len - nl_idx - 1;
-			return (extract_line(&(last_buf[fd]), nl_idx,
-					&(last_buf[fd]), left_over_len));
+			temp = last_buf[fd];
+			last_buf[fd] = NULL;
+			return (temp);
 		}
-		nl_idx++;
+		return (extract_line(&(last_buf[fd]), nl_idx,
+				&(last_buf[fd]), (len - nl_idx - 1)));
 	}
 	return (process_data_from_file(fd, &(last_buf[fd]), len));
 }

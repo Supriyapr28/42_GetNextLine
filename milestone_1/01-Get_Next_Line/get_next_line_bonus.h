@@ -32,5 +32,6 @@ char	*get_next_line(int fd);
 char	*free_n_ret_null(char **p1, char **p2, char **p3);
 char	*ft_str_join(char *s1, char *s2, t_join *j);
 void	*ft_memcpy(void *dst, const void *src, size_t n);
+void	get_len_n_nl_idx(char *last_buf, int *len, int *nl_idx);
 
 #endif

@@ -120,14 +120,7 @@ char	*get_next_line(int fd)
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	nl_idx = -1;
-	len = 0;
-	while (last_buf && last_buf[len])
-	{
-		if (last_buf[len] == '\n' && nl_idx == -1)
-			nl_idx = len;
-		len++;
-	}
+	get_len_n_nl_idx(last_buf, &len, &nl_idx);
 	if (nl_idx != -1)
 	{
 		if (nl_idx + 1 == len)
