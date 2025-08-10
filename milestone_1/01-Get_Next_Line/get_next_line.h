@@ -20,10 +20,17 @@
 # include <unistd.h>
 # include <stdlib.h>
 
+typedef struct s_join
+{
+	int	last_len;	/* known len of s1 */
+	int	read_len;	/* known len of s2 */
+	int	nl_idx;		/* first '\n' position, or -1 */
+	int	full_len;	/* total length after join */
+}	t_join;
+
 char	*get_next_line(int fd);
-size_t	ft_strlen(const char *s);
-char	*free_n_ret_null(char **p1, char **p2);
-char	*ft_str_join(char *s1, char *s2, int *index, int *full_len);
+char	*free_n_ret_null(char **p1, char **p2, char **p3);
+char	*ft_str_join(char *s1, char *s2, t_join *j);
 void	*ft_memcpy(void *dst, const void *src, size_t n);
 
 #endif

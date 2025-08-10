@@ -31,48 +31,36 @@ void	*ft_memcpy(void *dst, const void *src, size_t n)
 	return (dst);
 }
 
-char	*ft_str_join(char *s1, char *s2, int *index, int *full_len)
+char	*ft_str_join(char *s1, char *s2, t_join *k)
 {
 	char	*str;
 	int		i;
 	int		j;
 
-	str = (char *)malloc(sizeof(char) * (ft_strlen(s2) + ft_strlen(s1) + 1));
+	str = (char *)malloc(sizeof(char) * (k->last_len + k->read_len + 1));
 	if (!str)
 		return (NULL);
 	i = 0;
 	while (s1 && s1[i])
 	{
-		if (s1[i] == '\n' && *index == -1)
-			*index = i;
+		if (s1[i] == '\n' && k->nl_idx == -1)
+			k->nl_idx = i;
 		str[i] = s1[i];
 		i++;
 	}
 	j = 0;
 	while (s2 && s2[j])
 	{
-		if (s2[j] == '\n' && *index == -1)
-			*index = i;
+		if (s2[j] == '\n' && k->nl_idx == -1)
+			k->nl_idx = i;
 		str[i++] = s2[j++];
 	}
 	str[i] = '\0';
-	*full_len = i;
+	k->full_len = i;
 	return (str);
 }
 
-size_t	ft_strlen(const char *s)
-{
-	int	len;
-
-	len = 0;
-	if (!s)
-		return (len);
-	while (*s++)
-		len++;
-	return (len);
-}
-
-char	*free_n_ret_null(char **p1, char **p2)
+char	*free_n_ret_null(char **p1, char **p2, char **p3)
 {
 	if (p1)
 	{
@@ -85,6 +73,12 @@ char	*free_n_ret_null(char **p1, char **p2)
 		if (*p2)
 			free(*p2);
 		*p2 = NULL;
+	}
+	if (p3)
+	{
+		if (*p3)
+			free(*p3);
+		*p3 = NULL;
 	}
 	return (NULL);
 }
