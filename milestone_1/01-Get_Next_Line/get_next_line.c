@@ -12,7 +12,7 @@
 
 #include "get_next_line.h"
 
-char	*get_line_n_update_lastread(char *src, int len,
+char	*extract_line(char *src, int len,
 	int nl_index, char **left_over)
 {
 	char	*line;
@@ -39,7 +39,7 @@ char	*get_line_n_update_lastread(char *src, int len,
 	return (line);
 }
 
-static char	*handle_eof(char **left_over)
+static char	*handle_eof(char **left_over, int len)
 {
 	char	*next_line;
 	int		index;
@@ -50,8 +50,7 @@ static char	*handle_eof(char **left_over)
 	{
 		if ((*left_over)[index] == '\n')
 		{
-			next_line = get_line_n_update_lastread(*left_over,
-					ft_strlen(*left_over), index, &tmp);
+			next_line = extract_line(*left_over, len, index, &tmp);
 			*left_over = free_n_ret_null(left_over, NULL);
 			*left_over = tmp;
 			return (next_line);
@@ -82,7 +81,7 @@ static int	handle_new_data(char **left_over, char *curr_buffer,
 	if (index != -1)
 	{
 		free(curr_buffer);
-		*result = get_line_n_update_lastread(full_str,
+		*result = extract_line(full_str,
 				full_len, index, left_over);
 		free(full_str);
 		return (0);
@@ -109,7 +108,7 @@ static char	*process_data_from_file(int fd, char **last_read)
 		{
 			free(curr_buffer);
 			if (*last_read)
-				return (handle_eof(last_read));
+				return (handle_eof(last_read, ft_strlen(*last_read)));
 			return (NULL);
 		}
 		else
@@ -120,29 +119,27 @@ static char	*process_data_from_file(int fd, char **last_read)
 
 char	*get_next_line(int fd)
 {
-	static char	*last_read;
+	static char	*last_buf;
 	int			nl_idx;
 	char		*tmp;
-	char		*next_line;
+	char		*line;
+	int			len;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
 	tmp = NULL;
 	nl_idx = 0;
-	if (last_read)
+	while (last_buf && last_buf[nl_idx])
 	{
-		while (last_read[nl_idx])
+		if (last_buf[nl_idx] == '\n')
 		{
-			if (last_read[nl_idx] == '\n')
-			{
-				next_line = get_line_n_update_lastread(last_read,
-						ft_strlen(last_read), nl_idx, &tmp);
-				last_read = free_n_ret_null(&last_read, NULL);
-				last_read = tmp;
-				return (next_line);
-			}
-			nl_idx++;
+			len = ft_strlen(last_buf);
+			line = extract_line(last_buf, len, nl_idx, &tmp);
+			last_buf = free_n_ret_null(&last_buf, NULL);
+			last_buf = tmp;
+			return (line);
 		}
+		nl_idx++;
 	}
-	return (process_data_from_file(fd, &last_read));
+	return (process_data_from_file(fd, &last_buf));
 }
