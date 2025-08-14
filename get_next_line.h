@@ -22,10 +22,10 @@
 
 typedef struct s_join
 {
-	int	last_len;	/* known len of s1 */
-	int	read_len;	/* known len of s2 */
-	int	nl_idx;		/* first '\n' position, or -1 */
-	int	full_len;	/* total length after join */
+	int	last_len;
+	int	read_len;
+	int	nl_idx;
+	int	full_len;
 }	t_join;
 
 char	*get_next_line(int fd);
