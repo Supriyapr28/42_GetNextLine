@@ -116,20 +116,13 @@ char	*get_next_line(int fd)
 	static char	*last_buf;
 	int			nl_idx;
 	int			len;
-	char		*temp;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
+	len = 0;
+	nl_idx = -1;
 	get_len_n_nl_idx(last_buf, &len, &nl_idx);
 	if (nl_idx != -1)
-	{
-		if (nl_idx + 1 == len)
-		{
-			temp = last_buf;
-			last_buf = NULL;
-			return (temp);
-		}
 		return (extract_line(&last_buf, nl_idx, &last_buf, (len - nl_idx - 1)));
-	}
 	return (process_data_from_file(fd, &last_buf, len));
 }
