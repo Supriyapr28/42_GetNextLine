@@ -6,11 +6,11 @@
 /*   By: spaipur- <spaipur-@student.42heilbronn.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 14:51:18 by spaipur-          #+#    #+#             */
-/*   Updated: 2025/08/05 15:56:58 by spaipur-         ###   ########.fr       */
+/*   Updated: 2025/08/15 11:42:54 by spaipur-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "get_next_line.h"
+#include "get_next_line_bonus.h"
 
 char	*extract_line(char **src, int nl_idx, char **left_over,
 		int left_over_len)
@@ -113,7 +113,7 @@ static char	*process_data_from_file(int fd, char **last_read, int last_len)
 
 char	*get_next_line(int fd)
 {
-	static char	*last_buf[1024];
+	static char	*last_buf[MAX_FD];
 	int			nl_idx;
 	int			len;
 

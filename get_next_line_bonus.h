@@ -6,7 +6,7 @@
 /*   By: spaipur- <spaipur-@student.42heilbronn.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 14:53:19 by spaipur-          #+#    #+#             */
-/*   Updated: 2025/08/05 14:53:21 by spaipur-         ###   ########.fr       */
+/*   Updated: 2025/08/15 11:41:57 by spaipur-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 # ifndef BUFFER_SIZE
 #  define BUFFER_SIZE 10
 # endif
+# define MAX_FD 10240
 
 # include <unistd.h>
 # include <stdlib.h>
