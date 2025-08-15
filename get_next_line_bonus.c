@@ -6,7 +6,7 @@
 /*   By: spaipur- <spaipur-@student.42heilbronn.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 14:51:18 by spaipur-          #+#    #+#             */
-/*   Updated: 2025/08/15 11:42:54 by spaipur-         ###   ########.fr       */
+/*   Updated: 2025/08/15 14:21:13 by spaipur-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -117,7 +117,7 @@ char	*get_next_line(int fd)
 	int			nl_idx;
 	int			len;
 
-	if (fd < 0 || BUFFER_SIZE <= 0)
+	if (fd < 0 || BUFFER_SIZE <= 0 || fd >= MAX_FD)
 		return (NULL);
 	len = 0;
 	nl_idx = -1;
