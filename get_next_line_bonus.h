@@ -21,6 +21,12 @@
 # include <unistd.h>
 # include <stdlib.h>
 
+typedef struct s_result
+{
+	int		return_line;
+	char	*line;
+}	t_result;
+
 typedef struct s_join
 {
 	int	last_len;

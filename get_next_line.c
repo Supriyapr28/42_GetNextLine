@@ -12,117 +12,134 @@
 
 #include "get_next_line.h"
 
-char	*extract_line(char **src, int nl_idx, char **left_over,
-		int left_over_len)
+char	*get_ln(char **src, int nl_idx, char *last, int last_len)
 {
 	char	*line;
-	char	*temp;
 
 	line = (char *)malloc(sizeof(char) * (nl_idx + 2));
 	if (!line)
-		return (free_n_ret_null(src, left_over, NULL));
+		return (NULL);
 	if (nl_idx >= 1)
 		ft_memcpy(line, *src, nl_idx);
 	line[nl_idx] = '\n';
 	line[nl_idx + 1] = '\0';
-	if (left_over_len > 0)
+	if (last_len > 0)
 	{
-		temp = malloc(sizeof(char) * (left_over_len + 1));
-		if (!temp)
-			return (free_n_ret_null(&line, src, left_over));
-		ft_memcpy(temp, &((*src)[nl_idx + 1]), left_over_len);
-		temp[left_over_len] = '\0';
-		*left_over = free_n_ret_null(left_over, src, NULL);
-		*left_over = temp;
+		ft_memcpy(last, &((*src)[nl_idx + 1]), last_len);
+		last[last_len] = '\0';
 		return (line);
 	}
-	*left_over = free_n_ret_null(src, left_over, NULL);
+	last[0] = '\0';
 	return (line);
 }
 
-static char	*handle_eof(char **left_over, int len, char *cur_buf)
+static char	*handle_eof(char **buf, char *last, int len, char *cur_buf)
 {
 	char	*line;
 	int		nl_idx;
-	int		left_over_len;
 
 	free(cur_buf);
 	nl_idx = 0;
-	while (*left_over && (*left_over)[nl_idx])
+	if (!*buf || !**buf)
+		return (free_n_ret_null(buf, NULL, NULL));
+	while ((*buf)[nl_idx])
 	{
-		if ((*left_over)[nl_idx] == '\n')
+		if ((*buf)[nl_idx] == '\n')
 		{
-			left_over_len = len - nl_idx - 1;
-			return (extract_line(left_over, nl_idx, left_over, left_over_len));
+			line = get_ln(buf, nl_idx, last, len - nl_idx - 1);
+			*buf = free_n_ret_null(buf, NULL, NULL);
+			return (line);
 		}
 		nl_idx++;
 	}
-	line = *left_over;
-	*left_over = NULL;
+	line = *buf;
+	*buf = NULL;
+	last[0] = '\0';
 	return (line);
 }
 
-static int	handle_new_data(char **left_over, char *curr_buffer,
-	char **line, t_join *j)
+static t_result	handle_new_data(char **temp, char *last, char *curr_buffer,
+	t_join *j)
 {
-	char	*full_str;
-	int		left_over_len;
+	char		*str;
+	t_result	res;
 
-	curr_buffer[j->read_len] = '\0';
+	res.return_line = 1;
+	res.line = NULL;
 	j->nl_idx = -1;
-	full_str = ft_str_join(*left_over, curr_buffer, j);
-	if (!full_str)
+	str = ft_str_join(*temp, curr_buffer, j);
+	if (!str)
 	{
-		*line = free_n_ret_null(left_over, &curr_buffer, NULL);
-		return (0);
+		*temp = free_n_ret_null(&curr_buffer, temp, NULL);
+		last[0] = '\0';
+		return (res);
 	}
-	*left_over = free_n_ret_null(left_over, NULL, NULL);
+	*temp = free_n_ret_null(temp, NULL, NULL);
+	last[0] = '\0';
 	if (j->nl_idx != -1)
 	{
 		free(curr_buffer);
-		left_over_len = j->full_len - j->nl_idx - 1;
-		*line = extract_line(&full_str, j->nl_idx, left_over, left_over_len);
-		return (0);
+		res.line = get_ln(&str, j->nl_idx, last, j->full_len - j->nl_idx - 1);
+		str = free_n_ret_null(&str, NULL, NULL);
+		return (res);
 	}
-	*left_over = full_str;
-	return (1);
+	res.return_line = 0;
+	*temp = str;
+	return (res);
 }
 
-static char	*process_data_from_file(int fd, char **last_read, int last_len)
+static char	*read_from_file(int fd, char **temp, char *last, t_join *j)
 {
-	char	*curr_buffer;
-	char	*line;
-	t_join	j;
+	char		*curr_buffer;
+	t_result	res;
 
+	res.line = NULL;
 	curr_buffer = (char *)malloc(sizeof(char) * (BUFFER_SIZE + 1));
-	j.last_len = last_len;
 	if (!curr_buffer)
-		return (free_n_ret_null(last_read, NULL, NULL));
+		return (free_n_ret_null(temp, NULL, NULL));
 	while (1)
 	{
-		j.read_len = read(fd, curr_buffer, BUFFER_SIZE);
-		if (j.read_len < 0)
-			return (free_n_ret_null(last_read, &curr_buffer, NULL));
-		else if (j.read_len == 0)
-			return (handle_eof(last_read, j.last_len, curr_buffer));
-		if (handle_new_data(last_read, curr_buffer, &line, &j) == 0)
-			return (line);
-		j.last_len = j.full_len;
+		j->read_len = read(fd, curr_buffer, BUFFER_SIZE);
+		if (j->read_len < 0)
+		{
+			last[0] = '\0';
+			return (free_n_ret_null(temp, &curr_buffer, NULL));
+		}
+		else if (j->read_len == 0)
+			return (handle_eof(temp, last, j->last_len, curr_buffer));
+		curr_buffer[j->read_len] = '\0';
+		res = handle_new_data(temp, last, curr_buffer, j);
+		if (res.return_line == 1)
+			return (res.line);
+		j->last_len = j->full_len;
 	}
 }
 
 char	*get_next_line(int fd)
 {
-	static char	*last_buf;
-	int			nl_idx;
-	int			len;
+	static char	last[BUFFER_SIZE + 1];
+	char		*temp;
+	char		*line;
+	t_join		j;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	len = 0;
-	nl_idx = -1;
-	get_len_n_nl_idx(last_buf, &len, &nl_idx);
-	if (nl_idx != -1)
-		return (extract_line(&last_buf, nl_idx, &last_buf, (len - nl_idx - 1)));
-	return (process_data_from_file(fd, &last_buf, len));
+	get_len_n_nl_idx(last, &j.last_len, &j.nl_idx);
+	j.read_len = 0;
+	temp = (char *)malloc(sizeof(char) * j.last_len + 1);
+	if (!temp)
+	{
+		last[0] = '\0';
+		return (NULL);
+	}
+	if (j.last_len > 0)
+		ft_memcpy(temp, last, j.last_len);
+	temp[j.last_len] = '\0';
+	if (j.nl_idx != -1)
+	{
+		line = get_ln(&temp, j.nl_idx, last, (j.last_len - j.nl_idx - 1));
+		temp = free_n_ret_null(&temp, NULL, NULL);
+		return (line);
+	}
+	return (read_from_file(fd, &temp, last, &j));
 }
